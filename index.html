@@ -1692,6 +1692,54 @@ html[data-theme="dark"] .inside-chapter.is-on{color:#1c1503}
 .live-pill,.proj-link{position:relative;z-index:3}
 .orb{z-index:8}
 img{image-rendering:auto}
+
+/* ===== sem overflow horizontal: grades encolhem, nada estoura a tela =====
+   (a fonte grande dos resultados, definida depois, anulava o ajuste
+   mobile e o valor em nowrap empurrava o 3º card para fora) */
+img,video{max-width:100%}
+.project,.stat,.pp-card,.pp-step,.trust-card,.p-step,.kpi,.exp-card,
+.contact-copy,.brief-form,.featured-copy,.laptop-wrap,.hero-copy,.stage,
+.pp-hero>*,.trust-grid>*,.contact-panel>*{min-width:0}
+.btn{max-width:100%}
+.exp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.calc-results{grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
+.calc-result{min-width:0;padding:16px 8px}
+.calc-result b{font-size:clamp(1rem,2.2vw,1.42rem);letter-spacing:-.01em}
+.calc-result span{overflow-wrap:break-word}
+.calc-bar-row{grid-template-columns:118px minmax(0,1fr) auto}
+.calc-track{min-width:0}
+.calc-field label{min-width:0}
+.calc-field output{flex:none}
+@media(max-width:860px){.exp-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:720px){
+  .exp-card{padding:24px 18px}
+  .calc-results{gap:8px;margin-top:22px}
+  .calc-result{padding:13px 5px;border-radius:14px}
+  .calc-result b{font-size:clamp(.86rem,4.35vw,1.08rem)}
+  .calc-result span{font-size:.66rem;line-height:1.32}
+  .calc-bar-row{grid-template-columns:88px minmax(0,1fr) auto;gap:8px;font-size:.75rem}
+  .calc-bar-row b{font-size:.8rem}
+  .calc-field label{font-size:.87rem}
+  .pp-hero .btn,.pp-final .btn{white-space:normal;text-align:center}
+  .live-pill{max-width:100%;flex-wrap:wrap;justify-content:center;text-align:center}
+}
+@media(max-width:380px){
+  .exp-card{padding:22px 15px}
+  .calc-results{gap:6px}
+  .calc-result{padding:12px 4px}
+  .calc-result b{font-size:clamp(.8rem,4.2vw,.95rem)}
+  .calc-result span{font-size:.63rem}
+  .calc-bar-row{grid-template-columns:78px minmax(0,1fr) auto}
+}
+
+/* rodapé no mobile: duas linhas equilibradas e centradas, sem palavra órfã */
+@media(max-width:720px){
+  footer .fine{display:flex;flex-direction:column;align-items:center;gap:8px;
+    text-align:center;margin-top:22px;line-height:1.5}
+  footer .fine-sep{display:none}
+  footer .pillars{white-space:nowrap;font-size:clamp(.68rem,3.4vw,.8rem);
+    letter-spacing:.22em;padding-left:.22em}
+}
 </style>
 </head>
 <body>
@@ -2073,7 +2121,7 @@ img{image-rendering:auto}
       </div>
     </div>
     <div class="foot-giant" id="foot-giant" aria-hidden="true">Montech Labs</div>
-    <p class="fine">© <span id="year">2026</span> Montech Labs · <span class="pillars">Organize · Planeje · Encante</span></p>
+    <p class="fine"><span class="foot-copy">© <span id="year">2026</span> Montech Labs</span><span class="fine-sep" aria-hidden="true"> · </span><span class="pillars">Organize · Planeje · Encante</span></p>
   </div>
 </footer>
 
@@ -3149,6 +3197,9 @@ var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* calculadora de economia da clínica (estimativa com as hipóteses do visitante) */
 var brl=new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:0});
+var brlShort=new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL",notation:"compact",maximumFractionDigits:1});
+/* valores altos abreviados (R$ 123 mil, R$ 1,6 mi) p/ caberem inteiros nos cards; o exato vai no title */
+function brlCard(v){return Math.abs(v)>=100000?brlShort.format(v):brl.format(v);}
 function fill(input){
   var pct=((input.value-input.min)/(input.max-input.min))*100;
   input.style.setProperty("--fill",pct+"%");
@@ -3163,13 +3214,13 @@ function calc(){
   var recuperadas=atend*faltas*reducao;
   var mes=recuperadas*ticket;
   $("res-recuperadas").textContent=Math.round(recuperadas).toLocaleString("pt-BR");
-  $("res-mes").textContent=brl.format(mes);
-  $("res-ano").textContent=brl.format(mes*12);
+  $("res-mes").textContent=brlCard(mes);$("res-mes").title=brl.format(mes);
+  $("res-ano").textContent=brlCard(mes*12);$("res-ano").title=brl.format(mes*12);
   var perda=atend*faltas*ticket;
   $("bar-loss").style.width=(perda>0?100:0)+"%";
   $("bar-gain").style.width=(perda>0?Math.min(mes/perda*100,100):0)+"%";
-  $("bar-loss-val").textContent=brl.format(perda);
-  $("bar-gain-val").textContent=brl.format(mes);
+  $("bar-loss-val").textContent=brlCard(perda);$("bar-loss-val").title=brl.format(perda);
+  $("bar-gain-val").textContent=brlCard(mes);$("bar-gain-val").title=brl.format(mes);
   ["calc-atend","calc-ticket","calc-faltas","calc-reducao"].forEach(function(id){fill($(id));});
 }
 ["calc-atend","calc-ticket","calc-faltas","calc-reducao"].forEach(function(id){
