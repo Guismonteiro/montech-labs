@@ -1732,13 +1732,14 @@ img,video{max-width:100%}
   .calc-bar-row{grid-template-columns:78px minmax(0,1fr) auto}
 }
 
-/* rodapé no mobile: duas linhas equilibradas e centradas, sem palavra órfã */
-@media(max-width:720px){
-  footer .fine{display:flex;flex-direction:column;align-items:center;gap:8px;
-    text-align:center;margin-top:22px;line-height:1.5}
-  footer .fine-sep{display:none}
-  footer .pillars{white-space:nowrap;font-size:clamp(.68rem,3.4vw,.8rem);
-    letter-spacing:.22em;padding-left:.22em}
+/* rodapé: assinatura alinhada como no mobile, também no desktop */
+footer .fine{display:flex;flex-direction:column;align-items:center;gap:8px;
+  text-align:center;margin-top:22px;line-height:1.5}
+footer .fine-sep{display:none}
+footer .pillars{white-space:nowrap;font-size:clamp(.68rem,3.4vw,.8rem);
+  letter-spacing:.22em;padding-left:.22em}
+@media(min-width:721px){
+  footer .pillars{font-size:.8rem}
 }
 </style>
 </head>
